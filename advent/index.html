@@ -62,7 +62,14 @@ dialog{color-scheme:light;inset:0;margin:0;width:100%;height:100dvh;max-width:no
 .day-actions{flex:none;display:flex;align-items:center;gap:8px}
 .day-actions:has(.action[hidden]):not(:has(.action:not([hidden]))){display:none}
 .craft h3{font:italic 28px/1.1 Georgia,serif;margin:0 0 10px;color:#762d28}
-.craft p+p{margin-top:9px}
+.craft{margin:16px 0 5px;padding:clamp(12px,2.3vw,24px);background:#fbf8eb;border:1px solid #dec5a0;border-radius:12px}
+.craft h4{font-size:13px;letter-spacing:.055em;text-transform:uppercase;color:#762d28;margin:13px 0 5px}
+.craft ol{margin:6px 0 0;padding-left:1.65em}
+.craft li{padding-left:.25em;margin-bottom:7px}
+.craft li::marker{color:#8c3029;font-weight:700}
+.door-flight{position:fixed;z-index:8;margin:0;pointer-events:none;perspective:600px}
+.door-flight .shape{transform-origin:left center}
+.door-in-flight{visibility:hidden}
 .craft[hidden]{display:none}
 h2{font:italic clamp(28px,6vw,43px)/1.03 Georgia,serif;color:#762d28}
 #description{margin:12px 0}
@@ -150,8 +157,8 @@ dialog[open] .day-body{animation:reveal-day .36s cubic-bezier(.2,.75,.2,1) both}
 <p id="description"></p>
 <section class="craft" id="craft" hidden>
 <h3 id="craft-title"></h3>
-<p><strong>Что понадобится</strong><br><span id="materials"></span></p>
-<p><strong>Как делать</strong><br><span id="steps"></span></p>
+<h4 id="materials-heading">Что понадобится</h4><p id="materials"></p>
+<h4 id="steps-heading">Как делать</h4><ol id="steps"></ol>
 </section>
 <p id="extra"></p>
 </div>
@@ -191,7 +198,25 @@ document.addEventListener('DOMContentLoaded',()=>{
     2:['Бумажная растяжка','Плотная красная бумага, карандаш, ножницы, нитка, скотч.','Нарисуй и вырежи буквы для фразы «С Новым годом!». Разложи их по порядку, прикрепи с обратной стороны к нитке и повесь растяжку.'],
     4:['Бумажные цепочки и звёзды','Цветная бумага, линейка, карандаш, ножницы, клей и нитка.','Нарежь полоски. Склей первую в кольцо, продень в неё следующую и тоже склей. Для подвесной звезды вырежи два одинаковых силуэта, надрежь один от верхнего луча до середины, другой снизу. Вставь детали друг в друга и привяжи нитку.']
   };
-  let gallery=[],position=0,craftDay=false;
+  const guides={
+    1:['Песочные тросточки','100 г мягкого масла, 55 г сахарной пудры, желток, щепотка соли, 150 г муки и 1 ч. л. какао.',[
+      'Смешай масло, сахарную пудру, желток, соль и муку.',
+      'Раздели тесто пополам. В одну половину вмешай какао. Охлади тесто 30 минут.',
+      'Скрути светлый и тёмный жгутики, затем загни кончики, чтобы получились тросточки.',
+      'Выпекай 12–15 минут при 175 °C, пока светлые края слегка не подрумянятся.'
+    ]],
+    2:['Какао и снеговички','На кружку: 250 мл молока, 2 ч. л. какао, сахар по вкусу. Для снеговика: маршмелоу, соломка и шоколад.',[
+      'Разотри какао с сахаром и ложкой молока.',
+      'Влей остальное молоко и прогрей, помешивая.',
+      'Собери снеговика из маршмелоу и соломки. Нарисуй лицо растопленным шоколадом и положи снеговика в кружку.'
+    ]],
+    25:['Пробная сервировка','Скатерть, тарелки или бокалы, которые уже есть. Для акцентов подойдут салфетки, свечи, ленты или хвоя.',[
+      'Полистай четыре референса и выбери сочетание, которое хочется повторить.',
+      'Накрой одно место и проверь, сочетаются ли цвета и хватает ли места для блюд.',
+      'Запиши, чего не хватает и что нужно докупить.'
+    ]]
+  };
+  let gallery=[],position=0,craftDay=false,opening=false;
   function setAction(label,url){
     const link=byId('action');
     link.hidden=!url;
@@ -201,11 +226,19 @@ document.addEventListener('DOMContentLoaded',()=>{
     comingSoon.hidden=byId('coming-soon-note').hidden=!label||!!url;
     comingSoon.textContent=label||'';
   }
-  function showCraft(photo){
-    const [name,materials,steps,video]=crafts[photo];
+  function renderGuide(name,materials,steps){
     byId('craft-title').textContent=name;
     byId('materials').textContent=materials;
-    byId('steps').textContent=steps;
+    const items=steps.map(step=>{
+      const item=document.createElement('li');
+      item.textContent=step;
+      return item;
+    });
+    byId('steps').replaceChildren(...items);
+  }
+  function showCraft(photo){
+    const [name,materials,steps,video]=crafts[photo];
+    renderGuide(name,materials,steps.split(/(?<=\.) +/));
     setAction(video?'Смотреть видеоурок':'',video);
     document.querySelector('.day-copy').scrollTop=0;
   }
@@ -240,9 +273,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     byId('day-title').textContent=name;
     craftDay=index===0;
     byId('description').textContent=craftDay?'Листай фото, чтобы выбрать идею.':description;
-    byId('craft').hidden=!craftDay;
+    const guide=guides[index];
+    byId('craft').hidden=!craftDay&&!guide;
+    if(guide)renderGuide(...guide);
     byId('extra').textContent=extra.trim();
-    byId('extra').hidden=craftDay||!extra.trim();
+    byId('extra').hidden=craftDay||!!guide||!extra.trim();
     setAction(label,url);
     gallery=craftDay?[1,3,2,4]:photos?photos.split(',').map(Number):[];
     position=0;
@@ -251,6 +286,43 @@ document.addEventListener('DOMContentLoaded',()=>{
     else byId('photo-frame').replaceChildren();
     detail.showModal();
     document.querySelector('.day-copy').scrollTop=0;
+  }
+  async function revealDoor(button,day,index){
+    if(opening||detail.open||button.disabled)return;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!button.animate){
+      openDay(day,index);
+      return;
+    }
+    opening=true;
+    const box=button.getBoundingClientRect();
+    const copy=button.cloneNode(true);
+    copy.classList.add('door-flight');
+    copy.setAttribute('aria-hidden','true');
+    copy.tabIndex=-1;
+    copy.disabled=true;
+    Object.assign(copy.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',opacity:'1'});
+    document.body.append(copy);
+    button.classList.add('door-in-flight');
+    const x=(window.innerWidth/2-box.left-box.width/2)*.43;
+    const y=(window.innerHeight/2-box.top-box.height/2)*.43;
+    try{
+      copy.querySelector('.shape').animate([
+        {transform:'rotateY(0deg)'},
+        {transform:'rotateY(-18deg)',offset:.45},
+        {transform:'rotateY(-108deg)',opacity:.35}
+      ],{duration:380,easing:'ease-in-out',fill:'forwards'});
+      await copy.animate([
+        {transform:'translate(0,0) scale(1)'},
+        {transform:`translate(${x}px,${y}px) scale(1.48)`,opacity:1,offset:.69},
+        {transform:`translate(${x}px,${y-9}px) scale(1.62)`,opacity:0}
+      ],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}).finished;
+    }catch{}finally{
+      copy.remove();
+      button.classList.remove('door-in-flight');
+      opening=false;
+    }
+    button.focus({preventScroll:true});
+    openDay(day,index);
   }
   byId('prev').onclick=()=>{position=(position+gallery.length-1)%gallery.length;showPhoto()};
   byId('next').onclick=()=>{position=(position+1)%gallery.length;showPhoto()};
@@ -274,7 +346,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     glint.textContent='✦';
     button.append(shape,number,glint);
     const opensAt=firstOpening+index*dayLength;
-    button.onclick=()=>{if(Date.now()>=opensAt)openDay(day,index)};
+    button.onclick=()=>{if(Date.now()>=opensAt)revealDoor(button,day,index)};
     byId('doors').append(button);
     return button;
   });
