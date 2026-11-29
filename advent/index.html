@@ -26,7 +26,7 @@ header p{margin-top:21px;max-width:25ch;color:#f4e3c3;font:clamp(16px,2vw,21px)/
 .spark{right:3%;top:0}
 .doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(9px,1.4vw,17px);align-items:center;justify-items:center}
 .door{position:relative;isolation:isolate;appearance:none;border:0;background:none;color:var(--ink);padding:0;aspect-ratio:1;width:min(100%,110px);cursor:pointer;font:normal clamp(18px,3vw,40px)/1 Georgia,serif;transition:transform .18s ease;filter:drop-shadow(2px 5px 5px #0b0e09bb)}
-.door:hover{transform:translateY(-4px) rotate(-3deg)}
+
 .door:focus-visible{outline:2px solid var(--cream);outline-offset:4px}
 .door .shape{position:absolute;inset:3%;z-index:-1;border-radius:5px;background:var(--fill,#e6d0a7);box-shadow:inset 0 0 0 1px #f0d7a88c,inset 0 0 0 4px #58432233,inset 0 -5px 7px #4525113c}
 .door .shape:before{content:"";position:absolute;inset:7%;border:1px solid #8c60427d;border-radius:inherit}
@@ -93,11 +93,33 @@ button.action{font:inherit;border:0}
  .craft h3{font-size:23px;margin-bottom:4px}.craft p{font-size:14px}.craft p+p{margin-top:5px}
  .day-actions .action{font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){.door{transition:none}}
+
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.flake{position:absolute;top:0;left:var(--x);width:var(--size);aspect-ratio:1;border-radius:50%;background:#f4e5c6;opacity:var(--opacity);animation:snowfall var(--duration) var(--delay) linear infinite}
+@keyframes snowfall{from{transform:translate3d(0,-15px,0)}to{transform:translate3d(var(--drift),calc(100vh + 15px),0)}}
+body:has(dialog[open]) .flake{animation-play-state:paused}
+.door .glint{position:absolute;top:12%;right:11%;color:#ffebad;font-size:.65em;line-height:1;opacity:0;pointer-events:none}
+@media(hover:hover){
+ .door:hover{transform:translateY(-4px) rotate(-3deg)}
+ .door:hover .glint{animation:door-glint .54s ease-out}
+}
+.door:focus-visible .glint{animation:door-glint .54s ease-out}
+.door:active{transform:translateY(1px) scale(.94)}
+@keyframes door-glint{0%{opacity:0;transform:scale(.1) rotate(-20deg)}38%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.5) rotate(12deg)}}
+dialog[open] .day-body{animation:reveal-day .36s cubic-bezier(.2,.75,.2,1) both}
+@keyframes reveal-day{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .snow{display:none}
+ .flake,.door:hover .glint,.door:focus-visible .glint,dialog[open] .day-body{animation:none}
+ .door{transition:none}
+ .door:hover,.door:active{transform:none}
+}
+
 </style>
 <script src="days.js?v=podarki" defer></script>
 </head>
 <body>
+<div class="snow" id="snow" aria-hidden="true"></div>
 <main>
 <header>
 <span class="spark" aria-hidden="true">✧</span>
@@ -139,6 +161,12 @@ button.action{font:inherit;border:0}
 document.addEventListener('DOMContentLoaded',()=>{
   const byId=id=>document.getElementById(id);
   const detail=byId('detail');
+  for(let i=0;i<26;i++){
+    const flake=document.createElement('span');
+    flake.className='flake';
+    flake.style.cssText=`--x:${(i*37)%101}%;--size:${1.4+i%4*.75}px;--opacity:${.19+i%5*.075};--duration:${13+i%8*2}s;--delay:-${i*2.71%19}s;--drift:${i%2?44:-36}px`;
+    byId('snow').append(flake);
+  }
   const moscowYear=new Intl.DateTimeFormat('en',{timeZone:'Europe/Moscow',year:'numeric'});
   function updateCountdown(){
     const now=new Date();
@@ -234,7 +262,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     const number=document.createElement('span');
     number.className='number';
     number.textContent=index+1;
-    button.append(shape,number);
+    const glint=document.createElement('span');
+    glint.className='glint';
+    glint.setAttribute('aria-hidden','true');
+    glint.textContent='✦';
+    button.append(shape,number,glint);
     button.onclick=()=>openDay(day,index);
     byId('doors').append(button);
   });
