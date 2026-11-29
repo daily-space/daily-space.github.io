@@ -45,6 +45,10 @@ header p{margin-top:21px;max-width:25ch;color:#f4e3c3;font:clamp(16px,2vw,21px)/
 .door.mail .shape:before{inset:0;border:0;border-radius:0;background:linear-gradient(170deg,#f3d4b880,#74503870);clip-path:polygon(0 0,100% 0,50% 65%);filter:drop-shadow(1px 4px 0 #44281d)}
 .door.mail .shape:after{inset:auto auto 28% 45%;width:11%;height:14%;background:#8d3927;border-radius:50%;border:1px solid #dca26e;mix-blend-mode:normal}
 .door.mail .number{position:relative;top:-10%}
+.door.mail-evergreen{--fill:#354d3d;color:#fff0cf}
+.door.mail-evergreen .shape:before{background:linear-gradient(165deg,#52694e,#3a5140);filter:none;clip-path:polygon(0 0,100% 0,50% 71%)}
+.door.mail-evergreen .shape:after{bottom:20%;background:#b38d55;border-color:#e2c88d}
+.door.mail-evergreen .number{text-shadow:0 1px 2px #172920}
 .door.final{grid-column:3/span 2;width:min(100%,198px);height:clamp(50px,7vw,90px);aspect-ratio:2;--fill:#792d2a;color:#f6d59b}
 .door.final .shape{border-radius:12px;border:1px solid #dab27d}
 .door.final .shape:before{border:1px dashed #dab27d}
@@ -180,7 +184,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   }
 
-  const shapes=['mail','flower green','striped','tag','round red','star','arch','mail red','round striped','green','striped','flower green','tag','star','red','round','arch red','striped','flower green','tag','','star','red','arch','round green','mail','flower red','striped','tag','arch green','final'];
+  const shapes=['mail mail-evergreen','flower green','striped','tag','round red','star','arch','mail red','round striped','green','striped','flower green','tag','star','red','round','arch red','striped','flower green','tag','','star','red','arch','round green','mail mail-evergreen','flower red','striped','tag','arch green','final'];
   const crafts={
     1:['Гирлянда из сушек','Нитка или бечёвка, сушки, красная ленточка.','Продень нитку через сушки и распредели их по длине. Между несколькими сушками завяжи бантики. На концах нитки сделай петли и повесь гирлянду.'],
     3:['Гирлянда из вязаных бантиков','Пряжа двух цветов, крючок под толщину пряжи, ножницы.','Свяжи плотные полоски, как в видео. Сложи каждую петельками, перехвати середину ниткой и расправь кончики. Чередуй цвета и привяжи бантики к длинному вязаному шнурку.','https://www.youtube.com/watch?v=DhcYS1ystb4'],
