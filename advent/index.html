@@ -62,15 +62,25 @@ dialog{color-scheme:light;inset:0;margin:0;width:100%;height:100dvh;max-width:no
 .day-actions{flex:none;display:flex;align-items:center;gap:8px}
 .day-actions:has(.action[hidden]):not(:has(.action:not([hidden]))){display:none}
 .craft h3{font:italic 28px/1.1 Georgia,serif;margin:0 0 10px;color:#762d28}
-.craft{margin:16px 0 5px;padding:clamp(12px,2.3vw,24px);background:#fbf8eb;border:1px solid #dec5a0;border-radius:12px}
-.craft h4{font-size:13px;letter-spacing:.055em;text-transform:uppercase;color:#762d28;margin:13px 0 5px}
-.craft ol{margin:6px 0 0;padding-left:1.65em}
-.craft li{padding-left:.25em;margin-bottom:7px}
-.craft li::marker{color:#8c3029;font-weight:700}
+.craft{position:relative;margin:18px 0 8px;padding:clamp(15px,2.5vw,28px);background:#fffaed;border:1px solid #ceaa91;color:#442c23}
+.craft.recipe{padding-top:clamp(23px,3vw,33px);background:repeating-linear-gradient(125deg,#ae5548 0 5px,#efe1bd 5px 10px) top/100% 8px no-repeat,#fffaed;border-radius:1px 1px 7px 7px;box-shadow:0 4px 0 #d7af8c}
+.craft.recipe::after{content:"";position:absolute;inset:auto -1px -7px;height:8px;background:radial-gradient(circle at 7px 0,#fffaed 7px,transparent 7.6px) 0 0/14px 8px repeat-x;pointer-events:none}
+.craft.notebook{background:linear-gradient(90deg,#af665c55 0 1px,transparent 1px) 17px 0/1px 100% no-repeat,repeating-linear-gradient(#fcf8e9 0 25px,#d8c5a766 25px 26px);border-left:7px solid #304c3b;padding-left:29px}
+.craft h4{font:italic 19px Georgia,serif;color:#762d28;margin:15px 0 5px}
+.craft ul,.craft ol{margin:0;padding:0;list-style:none}
+.craft ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:15px}
+.craft ul li{border-bottom:1px dotted #b59a7e;padding:4px 0;font-size:.94em}
+.craft ol{counter-reset:step}
+.craft ol li{position:relative;counter-increment:step;padding:7px 0 7px 2.3em;border-top:1px solid #c1a1846e}
+.craft ol li::before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:.4em;color:#8c3029;font:italic 1.12em Georgia}
+.door-flight-veil{position:fixed;inset:0;z-index:7;background:#101a14a6;pointer-events:auto}
 .door-flight{position:fixed;z-index:8;margin:0;pointer-events:none;perspective:600px}
-.door-flight .shape{transform-origin:left center}
+.door-flight .shape{transform-origin:left center;z-index:1}
+.door-flight .number{position:relative;z-index:2}
+.door-flight::before{content:"";position:absolute;inset:5%;border-radius:11px;background:radial-gradient(ellipse,#fff1b9 0%,#e6bf71 38%,#9e6339 100%);box-shadow:0 0 22px #ffe2a96e;border:1px solid #eacb8b;opacity:0;transition:opacity .28s}
+.door-flight.is-opening::before{opacity:1}
 .door-in-flight{visibility:hidden}
-.craft[hidden]{display:none}
+.craft[hidden],.craft ul[hidden]{display:none}
 h2{font:italic clamp(28px,6vw,43px)/1.03 Georgia,serif;color:#762d28}
 #description{margin:12px 0}
 figure{margin:0;width:min(100%,calc(100dvh - 170px));justify-self:center}
@@ -157,7 +167,7 @@ dialog[open] .day-body{animation:reveal-day .36s cubic-bezier(.2,.75,.2,1) both}
 <p id="description"></p>
 <section class="craft" id="craft" hidden>
 <h3 id="craft-title"></h3>
-<h4 id="materials-heading">Что понадобится</h4><p id="materials"></p>
+<h4 id="materials-heading">Что понадобится</h4><p id="materials"></p><ul id="ingredients" hidden></ul>
 <h4 id="steps-heading">Как делать</h4><ol id="steps"></ol>
 </section>
 <p id="extra"></p>
@@ -199,13 +209,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     4:['Бумажные цепочки и звёзды','Цветная бумага, линейка, карандаш, ножницы, клей и нитка.','Нарежь полоски. Склей первую в кольцо, продень в неё следующую и тоже склей. Для подвесной звезды вырежи два одинаковых силуэта, надрежь один от верхнего луча до середины, другой снизу. Вставь детали друг в друга и привяжи нитку.']
   };
   const guides={
-    1:['Песочные тросточки','100 г мягкого масла, 55 г сахарной пудры, желток, щепотка соли, 150 г муки и 1 ч. л. какао.',[
+    1:['Песочные тросточки',['100 г мягкого масла','55 г сахарной пудры','1 желток','Щепотка соли','150 г муки','1 ч. л. какао'],[
       'Смешай масло, сахарную пудру, желток, соль и муку.',
       'Раздели тесто пополам. В одну половину вмешай какао. Охлади тесто 30 минут.',
       'Скрути светлый и тёмный жгутики, затем загни кончики, чтобы получились тросточки.',
       'Выпекай 12–15 минут при 175 °C, пока светлые края слегка не подрумянятся.'
     ]],
-    2:['Какао и снеговички','На кружку: 250 мл молока, 2 ч. л. какао, сахар по вкусу. Для снеговика: маршмелоу, соломка и шоколад.',[
+    2:['Какао и снеговички',['250 мл молока на кружку','2 ч. л. какао','Сахар по вкусу','Маршмелоу','Соломка','Шоколад'],[
       'Разотри какао с сахаром и ложкой молока.',
       'Влей остальное молоко и прогрей, помешивая.',
       'Собери снеговика из маршмелоу и соломки. Нарисуй лицо растопленным шоколадом и положи снеговика в кружку.'
@@ -226,9 +236,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     comingSoon.hidden=byId('coming-soon-note').hidden=!label||!!url;
     comingSoon.textContent=label||'';
   }
-  function renderGuide(name,materials,steps){
+  function renderGuide(name,materials,steps,isRecipe=false){
     byId('craft-title').textContent=name;
-    byId('materials').textContent=materials;
+    const card=byId('craft'), ingredients=byId('ingredients'), materialText=byId('materials');
+    card.classList.toggle('recipe',isRecipe);
+    card.classList.toggle('notebook',!isRecipe);
+    byId('materials-heading').textContent=isRecipe?'Ингредиенты':'Что понадобится';
+    byId('steps-heading').textContent=isRecipe?'Приготовление':'Как делать';
+    materialText.hidden=isRecipe;
+    ingredients.hidden=!isRecipe;
+    materialText.textContent=Array.isArray(materials)?'':materials;
+    if(isRecipe)ingredients.replaceChildren(...materials.map(text=>{
+      const item=document.createElement('li');
+      item.textContent=text;
+      return item;
+    }));
     const items=steps.map(step=>{
       const item=document.createElement('li');
       item.textContent=step;
@@ -275,7 +297,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     byId('description').textContent=craftDay?'Листай фото, чтобы выбрать идею.':description;
     const guide=guides[index];
     byId('craft').hidden=!craftDay&&!guide;
-    if(guide)renderGuide(...guide);
+    if(guide)renderGuide(...guide,index===1||index===2);
     byId('extra').textContent=extra.trim();
     byId('extra').hidden=craftDay||!!guide||!extra.trim();
     setAction(label,url);
@@ -303,20 +325,30 @@ document.addEventListener('DOMContentLoaded',()=>{
     Object.assign(copy.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',opacity:'1'});
     document.body.append(copy);
     button.classList.add('door-in-flight');
-    const x=(window.innerWidth/2-box.left-box.width/2)*.43;
-    const y=(window.innerHeight/2-box.top-box.height/2)*.43;
+    const veil=document.createElement('div');
+    veil.className='door-flight-veil';
+    veil.setAttribute('aria-hidden','true');
+    document.body.append(veil);
+    const x=window.innerWidth/2-box.left-box.width/2;
+    const y=window.innerHeight/2-box.top-box.height/2;
+    const size=Math.min(window.innerWidth*.66,window.innerHeight*.55,340);
+    const scale=size/Math.max(box.width,box.height);
+    const centered=`translate(${x}px,${y}px) scale(${scale})`;
     try{
-      copy.querySelector('.shape').animate([
-        {transform:'rotateY(0deg)'},
-        {transform:'rotateY(-18deg)',offset:.45},
-        {transform:'rotateY(-108deg)',opacity:.35}
-      ],{duration:380,easing:'ease-in-out',fill:'forwards'});
+      veil.animate([{opacity:0},{opacity:1}],{duration:600,fill:'both'});
       await copy.animate([
         {transform:'translate(0,0) scale(1)'},
-        {transform:`translate(${x}px,${y}px) scale(1.48)`,opacity:1,offset:.69},
-        {transform:`translate(${x}px,${y-9}px) scale(1.62)`,opacity:0}
-      ],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}).finished;
+        {transform:centered}
+      ],{duration:760,easing:'cubic-bezier(.22,.72,.17,1)',fill:'forwards'}).finished;
+      copy.classList.add('is-opening');
+      const options={duration:480,easing:'cubic-bezier(.46,0,.18,1)',fill:'forwards'};
+      copy.querySelector('.number').animate([{opacity:1},{opacity:0,offset:.45},{opacity:0}],options);
+      await copy.querySelector('.shape').animate([
+        {transform:'rotateY(0deg)'},
+        {transform:'rotateY(-112deg)'}
+      ],options).finished;
     }catch{}finally{
+      veil.remove();
       copy.remove();
       button.classList.remove('door-in-flight');
       opening=false;
