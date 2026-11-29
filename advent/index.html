@@ -27,6 +27,7 @@ header p{margin-top:21px;max-width:25ch;color:#f4e3c3;font:clamp(16px,2vw,21px)/
 .doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(9px,1.4vw,17px);align-items:center;justify-items:center}
 .door{position:relative;isolation:isolate;appearance:none;border:0;background:none;color:var(--ink);padding:0;aspect-ratio:1;width:min(100%,110px);cursor:pointer;font:normal clamp(18px,3vw,40px)/1 Georgia,serif;transition:transform .18s ease;filter:drop-shadow(2px 5px 5px #0b0e09bb)}
 
+.door:disabled{cursor:default;opacity:.55}
 .door:focus-visible{outline:2px solid var(--cream);outline-offset:4px}
 .door .shape{position:absolute;inset:3%;z-index:-1;border-radius:5px;background:var(--fill,#e6d0a7);box-shadow:inset 0 0 0 1px #f0d7a88c,inset 0 0 0 4px #58432233,inset 0 -5px 7px #4525113c}
 .door .shape:before{content:"";position:absolute;inset:7%;border:1px solid #8c60427d;border-radius:inherit}
@@ -100,19 +101,19 @@ button.action{font:inherit;border:0}
 body:has(dialog[open]) .flake{animation-play-state:paused}
 .door .glint{position:absolute;top:12%;right:11%;color:#ffebad;font-size:.65em;line-height:1;opacity:0;pointer-events:none}
 @media(hover:hover){
- .door:hover{transform:translateY(-4px) rotate(-3deg)}
- .door:hover .glint{animation:door-glint .54s ease-out}
+ .door:not(:disabled):hover{transform:translateY(-4px) rotate(-3deg)}
+ .door:not(:disabled):hover .glint{animation:door-glint .54s ease-out}
 }
 .door:focus-visible .glint{animation:door-glint .54s ease-out}
-.door:active{transform:translateY(1px) scale(.94)}
+.door:not(:disabled):active{transform:translateY(1px) scale(.94)}
 @keyframes door-glint{0%{opacity:0;transform:scale(.1) rotate(-20deg)}38%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.5) rotate(12deg)}}
 dialog[open] .day-body{animation:reveal-day .36s cubic-bezier(.2,.75,.2,1) both}
 @keyframes reveal-day{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){
  .snow{display:none}
- .flake,.door:hover .glint,.door:focus-visible .glint,dialog[open] .day-body{animation:none}
+ .flake,.door:not(:disabled):hover .glint,.door:focus-visible .glint,dialog[open] .day-body{animation:none}
  .door{transition:none}
- .door:hover,.door:active{transform:none}
+ .door:hover,.door:not(:disabled):active{transform:none}
 }
 
 </style>
@@ -128,7 +129,7 @@ dialog[open] .day-body{animation:reveal-day .36s cubic-bezier(.2,.75,.2,1) both}
 <div class="countdown-label">До Нового года</div>
 <div class="clock"><span><b id="days-left">—</b>дни</span><span><b id="hours-left">—</b>часы</span><span><b id="minutes-left">—</b>минуты</span><span><b id="seconds-left">—</b>секунды</span></div>
 </div>
-<p>Открывай окошки и&nbsp;погружайся в&nbsp;атмосферу праздника.</p>
+<p>Новое окошко открывается каждый день в&nbsp;00:00 по&nbsp;Москве, с&nbsp;1 по&nbsp;31 декабря.</p>
 </header>
 <div id="doors" class="doors" aria-label="Окошки адвента"></div>
 </main>
@@ -178,8 +179,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       seconds%=divisor;
     }
   }
-  updateCountdown();
-  setInterval(updateCountdown,1000);
+
   const shapes=['mail','flower green','striped','tag','round red','star','arch','mail red','round striped','green','striped','flower green','tag','star','red','round','arch red','striped','flower green','tag','','star','red','arch','round green','mail','flower red','striped','tag','arch green','final'];
   const crafts={
     1:['Гирлянда из сушек','Нитка или бечёвка, сушки, красная ленточка.','Продень нитку через сушки и распредели их по длине. Между несколькими сушками завяжи бантики. На концах нитки сделай петли и повесь гирлянду.'],
@@ -251,7 +251,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   byId('prev').onclick=()=>{position=(position+gallery.length-1)%gallery.length;showPhoto()};
   byId('next').onclick=()=>{position=(position+1)%gallery.length;showPhoto()};
   detail.addEventListener('click',event=>{if(event.target===detail)detail.close()});
-  days.forEach((day,index)=>{
+  const firstOpening=Date.parse('2026-12-01T00:00:00+03:00');
+  const dayLength=86400000;
+  const doors=days.map((day,index)=>{
     const button=document.createElement('button');
     button.type='button';
     button.className='door '+shapes[index];
@@ -267,9 +269,27 @@ document.addEventListener('DOMContentLoaded',()=>{
     glint.setAttribute('aria-hidden','true');
     glint.textContent='✦';
     button.append(shape,number,glint);
-    button.onclick=()=>openDay(day,index);
+    const opensAt=firstOpening+index*dayLength;
+    button.onclick=()=>{if(Date.now()>=opensAt)openDay(day,index)};
     byId('doors').append(button);
+    return button;
   });
+  function refresh(){
+    updateCountdown();
+    const now=Date.now();
+    doors.forEach((button,index)=>{
+      const locked=now<firstOpening+index*dayLength;
+      if(button.dataset.locked===String(locked))return;
+      button.dataset.locked=String(locked);
+      button.disabled=locked;
+      button.title=locked?'Откроется '+(index+1)+' декабря в 00:00 по Москве':'';
+      button.setAttribute('aria-label',locked?button.title:'Открыть окошко '+(index+1));
+    });
+  }
+  refresh();
+  setInterval(refresh,1000);
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pageshow',refresh);
 });
 </script>
 </body>
