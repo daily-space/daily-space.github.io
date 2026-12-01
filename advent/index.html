@@ -140,7 +140,7 @@ dialog[open] .day-body{animation:reveal-day .36s cubic-bezier(.2,.75,.2,1) both}
 }
 
 </style>
-<script src="days.js?v=podarki" defer></script>
+<script src="days.js?v=december-order" defer></script>
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
@@ -220,15 +220,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       'Скрути светлый и тёмный жгутики, затем загни кончики, чтобы получились тросточки.',
       'Выпекай 12–15 минут при 175 °C, пока светлые края слегка не подрумянятся.'
     ]],
-    2:['Какао и снеговички',['250 мл молока на кружку','2 ч. л. какао','Сахар по вкусу','Маршмелоу','Соломка','Шоколад'],[
+    3:['Какао и снеговички',['250 мл молока на кружку','2 ч. л. какао','Сахар по вкусу','Маршмелоу','Соломка','Шоколад'],[
       'Разотри какао с сахаром и ложкой молока.',
       'Влей остальное молоко и прогрей, помешивая.',
       'Собери снеговика из маршмелоу и соломки. Нарисуй лицо растопленным шоколадом и положи снеговика в кружку.'
-    ]],
-    25:['Пробная сервировка','Скатерть, тарелки или бокалы, которые уже есть. Для акцентов подойдут салфетки, свечи, ленты или хвоя.',[
-      'Полистай четыре референса и выбери сочетание, которое хочется повторить.',
-      'Накрой одно место и проверь, сочетаются ли цвета и хватает ли места для блюд.',
-      'Запиши, чего не хватает и что нужно докупить.'
     ]]
   };
   let gallery=[],position=0,craftDay=false,opening=false;
@@ -303,7 +298,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     byId('description').textContent=craftDay?'Листай фото, чтобы выбрать идею.':description;
     const guide=guides[index];
     byId('craft').hidden=!craftDay&&!guide;
-    if(guide)renderGuide(...guide,index===1||index===2);
+    if(guide)renderGuide(...guide,index===1||index===3);
     byId('extra').textContent=extra.trim();
     byId('extra').hidden=craftDay||!!guide||!extra.trim();
     setAction(label,url);
