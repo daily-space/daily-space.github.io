@@ -57,9 +57,10 @@ dialog{color-scheme:light;inset:0;margin:0;width:100%;height:100dvh;max-width:no
 .panel{height:100%;max-width:1230px;margin:auto;display:flex;flex-direction:column;padding:clamp(12px,3vw,34px);padding-bottom:max(12px,env(safe-area-inset-bottom));gap:10px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#7c392e;font-size:13px;flex:none}
 .close,.arrows button{border:0;background:#ead7b5;color:#612e28;border-radius:50%;width:38px;height:38px;font-size:23px;cursor:pointer}
-.day-body{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,5vw,62px)}
-.day-copy{max-height:100%;overflow:auto;align-self:center}
-.day-actions{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.day-body{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:start;gap:clamp(20px,5vw,62px)}
+.day-content{align-self:stretch;min-height:0;display:flex;flex-direction:column;gap:14px}
+.day-copy{min-height:0;overflow:auto}
+.day-actions{flex:none;margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .day-actions:has(.action[hidden]):not(:has(.action:not([hidden]))){display:none}
 .craft h3{font:italic 28px/1.1 Georgia,serif;margin:0 0 10px;color:#762d28}
 .craft{position:relative;margin:18px 0 8px;padding:clamp(15px,2.5vw,28px);background:#fffaed;border:1px solid #ceaa91;color:#442c23}
@@ -108,7 +109,8 @@ button.action{font:inherit;border:0}
 @media(max-width:740px){
  .panel{padding-inline:14px;gap:7px}
  .day-body{display:flex;flex-direction:column;align-items:stretch;gap:9px}
- .day-copy{flex:1;min-height:0;width:100%;padding-bottom:4px}
+ .day-content{flex:1;gap:7px}
+ .day-copy{padding-bottom:4px}
  figure{align-self:center;flex:none;width:min(100%,40dvh)}
  figure:has([data-photo="46"]){width:min(100%,33dvh)}
  h2{font-size:26px}#description{margin:6px 0 9px}
@@ -162,6 +164,7 @@ dialog[open] .day-body{animation:reveal-day .36s cubic-bezier(.2,.75,.2,1) both}
 <div class="photo-frame" id="photo-frame"></div>
 <figcaption><span id="credit"></span><span class="arrows" id="arrows"><button id="prev" type="button" aria-label="Предыдущее фото">‹</button><span id="count"></span><button id="next" type="button" aria-label="Следующее фото">›</button></span></figcaption>
 </figure>
+<div class="day-content">
 <div class="day-copy">
 <h2 id="day-title"></h2>
 <p id="description"></p>
@@ -172,11 +175,12 @@ dialog[open] .day-body{animation:reveal-day .36s cubic-bezier(.2,.75,.2,1) both}
 </section>
 <p id="extra"></p>
 </div>
-</div>
 <div class="day-actions">
 <a class="action" id="action" hidden></a>
 <a class="action" id="more-decor" href="https://t.me/lesyaframe/41" hidden>Ещё больше идей</a>
 <button class="action" type="button" id="coming-soon" disabled hidden></button><span class="action-note" id="coming-soon-note" hidden>Скоро</span>
+</div>
+</div>
 </div>
 </div>
 </dialog>
