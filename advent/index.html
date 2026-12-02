@@ -140,7 +140,7 @@ dialog[open] .day-body{animation:reveal-day .36s cubic-bezier(.2,.75,.2,1) both}
 }
 
 </style>
-<script src="days.js?v=december-video" defer></script>
+<script src="days.js?v=december-cartoon-photo" defer></script>
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       frame.replaceChildren(document.createTextNode('Фото не загрузилось.'));
       frame.setAttribute('aria-busy','false');
     });
-    byId('credit').textContent=index===46?'Обложка стикерпака':index===24?'Открытка из «Декабрьской почты»':'Фото: Pinterest';
+    byId('credit').textContent=index===47?'':index===46?'Обложка стикерпака':index===24?'Открытка из «Декабрьской почты»':'Фото: Pinterest';
     byId('count').textContent=(position+1)+' / '+gallery.length;
     byId('arrows').hidden=gallery.length<2;
   }
